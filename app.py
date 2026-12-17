@@ -9,153 +9,189 @@ st.set_page_config(
     layout="wide"
 )
 
+# DARK THEME DESIGN
 st.markdown("""
 <style>
 .stApp {
-    background-color: #f4f6fb;
+    background: linear-gradient(135deg, #080d1c, #111a30);
+    color: #f1f5f9;
 }
-h1, h2, h3 {
-    color: #172554;
+[data-testid="stSidebar"] {
+    background: #10182b;
 }
-div[data-testid="stMetric"] {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+h1, h2, h3, p, label {
+    color: #f1f5f9 !important;
 }
-section[data-testid="stSidebar"] {
-    background-color: #172554;
+.hero {
+    background: linear-gradient(120deg, #18264a, #30205a);
+    padding: 30px;
+    border-radius: 18px;
+    border: 1px solid #5947a5;
+    margin-bottom: 25px;
 }
-section[data-testid="stSidebar"] * {
-    color: white;
+.metric-card {
+    background: #17243b;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #344565;
+    text-align: center;
+}
+.metric-value {
+    font-size: 30px;
+    font-weight: bold;
+    color: #5eead4;
+}
+.metric-label {
+    color: #b7c5dc;
+    font-size: 14px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🛍️ ShopSense AI")
-st.caption("Customer Intelligence & Sentiment Analytics")
-st.divider()
+# HEADER
+st.markdown("""
+<div class="hero">
+<h1>🛍️ ShopSense AI</h1>
+<p>Customer Intelligence & Sentiment Analytics</p>
+<p>Understand customer opinions. Discover business insights.</p>
+</div>
+""", unsafe_allow_html=True)
 
-with st.sidebar:
-    st.header("Project Menu")
-    st.write("Upload your customer review dataset.")
-    uploaded_file = st.file_uploader(
-        "Upload CSV",
-        type=["csv"]
-    )
-    st.info("Powered by Python, NLP and Machine Learning")
+# SIDEBAR
+st.sidebar.title("⚙️ Dashboard Controls")
+st.sidebar.write("Upload your analysed customer review dataset.")
 
-if uploaded_file is None:
-    st.info("Upload your analysed CSV file using the sidebar.")
-    st.stop()
-
-df = pd.read_csv(uploaded_file)
-
-if "Sentiment" not in df.columns and "Rating" in df.columns:
-    def get_sentiment(rating):
-        if rating <= 2:
-            return "Negative"
-        elif rating == 3:
-            return "Neutral"
-        return "Positive"
-    df["Sentiment"] = df["Rating"].apply(get_sentiment)
-
-if "Sentiment" not in df.columns:
-    st.error("CSV must contain Sentiment or Rating.")
-    st.stop()
-
-df["Sentiment"] = df["Sentiment"].astype(str).str.title()
-
-st.subheader("Dashboard Overview")
-
-positive = (df["Sentiment"] == "Positive").sum()
-negative = (df["Sentiment"] == "Negative").sum()
-neutral = (df["Sentiment"] == "Neutral").sum()
-
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric("Total Reviews", f"{len(df):,}")
-c2.metric("Positive Reviews", f"{positive:,}")
-c3.metric("Negative Reviews", f"{negative:,}")
-c4.metric("Neutral Reviews", f"{neutral:,}")
-
-st.divider()
-
-left, right = st.columns(2)
-
-with left:
-    st.subheader("Sentiment Distribution")
-    sentiment_data = (
-        df["Sentiment"].value_counts()
-        .rename_axis("Sentiment")
-        .reset_index(name="Count")
-    )
-    fig = px.pie(
-        sentiment_data,
-        names="Sentiment",
-        values="Count",
-        hole=0.55,
-        color="Sentiment",
-        color_discrete_map={
-            "Positive": "#16a34a",
-            "Negative": "#dc2626",
-            "Neutral": "#e5a000"
-        }
-    )
-    st.plotly_chart(fig, use_container_width=True)
-
-with right:
-    st.subheader("Customer Ratings")
-    if "Rating" in df.columns:
-        ratings = (
-            df["Rating"].value_counts()
-            .sort_index()
-            .reset_index()
-        )
-        ratings.columns = ["Rating", "Count"]
-        fig2 = px.bar(
-            ratings,
-            x="Rating",
-            y="Count",
-            color="Count",
-            color_continuous_scale="Blues"
-        )
-        st.plotly_chart(fig2, use_container_width=True)
-    else:
-        st.info("Rating column is unavailable.")
-
-st.divider()
-
-if "Department Name" in df.columns:
-    st.subheader("Department-wise Sentiment")
-    dept = (
-        df.groupby(["Department Name", "Sentiment"])
-        .size()
-        .reset_index(name="Count")
-    )
-    fig3 = px.bar(
-        dept,
-        x="Department Name",
-        y="Count",
-        color="Sentiment",
-        barmode="group",
-        color_discrete_map={
-            "Positive": "#16a34a",
-            "Negative": "#dc2626",
-            "Neutral": "#e5a000"
-        }
-    )
-    st.plotly_chart(fig3, use_container_width=True)
-
-st.divider()
-st.subheader("Customer Review Details")
-st.dataframe(df.head(100), use_container_width=True)
-
-st.download_button(
-    "Download Analysis CSV",
-    df.to_csv(index=False).encode("utf-8"),
-    "customer_sentiment_analysis.csv",
-    "text/csv"
+uploaded_file = st.sidebar.file_uploader(
+    "Upload CSV file",
+    type=["csv"]
 )
 
-st.caption("ShopSense AI | E-Commerce Customer Analytics")
+if uploaded_file is not None:
+    df = pd.read_csv(uploaded_file)
+
+    if "Sentiment" not in df.columns and "Rating" in df.columns:
+        def get_sentiment(rating):
+            if rating <= 2:
+                return "Negative"
+            elif rating == 3:
+                return "Neutral"
+            return "Positive"
+
+        df["Sentiment"] = df["Rating"].apply(get_sentiment)
+
+    if "Sentiment" not in df.columns:
+        st.error("Your CSV must contain Sentiment or Rating.")
+        st.stop()
+
+    df["Sentiment"] = df["Sentiment"].astype(str).str.title()
+
+    st.success("Dataset uploaded successfully!")
+
+    # METRICS
+    total = len(df)
+    positive = (df["Sentiment"] == "Positive").sum()
+    negative = (df["Sentiment"] == "Negative").sum()
+    neutral = (df["Sentiment"] == "Neutral").sum()
+
+    st.subheader("📊 Business Overview")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    metrics = [
+        (c1, "Total Reviews", total),
+        (c2, "Positive Reviews", positive),
+        (c3, "Negative Reviews", negative),
+        (c4, "Neutral Reviews", neutral)
+    ]
+
+    for col, label, value in metrics:
+        col.markdown(
+            f'<div class="metric-card">'
+            f'<div class="metric-label">{label}</div>'
+            f'<div class="metric-value">{value:,}</div>'
+            f'</div>',
+            unsafe_allow_html=True
+        )
+
+    # CHART THEME
+    chart_template = "plotly_dark"
+
+    left, right = st.columns(2)
+
+    with left:
+        st.subheader("💜 Sentiment Distribution")
+        sentiment_data = df["Sentiment"].value_counts().reset_index()
+        sentiment_data.columns = ["Sentiment", "Count"]
+
+        fig = px.pie(
+            sentiment_data,
+            names="Sentiment",
+            values="Count",
+            hole=0.55,
+            color="Sentiment",
+            color_discrete_map={
+                "Positive": "#22d3a6",
+                "Negative": "#fb7185",
+                "Neutral": "#a78bfa"
+            },
+            template=chart_template
+        )
+        fig.update_layout(paper_bgcolor="rgba(0,0,0,0)",
+                          plot_bgcolor="rgba(0,0,0,0)")
+        st.plotly_chart(fig, use_container_width=True)
+
+    with right:
+        if "Rating" in df.columns:
+            st.subheader("⭐ Customer Ratings")
+            fig2 = px.histogram(
+                df,
+                x="Rating",
+                color_discrete_sequence=["#38bdf8"],
+                template=chart_template
+            )
+            fig2.update_layout(
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)"
+            )
+            st.plotly_chart(fig2, use_container_width=True)
+
+    if "Department Name" in df.columns:
+        st.subheader("🏬 Department-wise Sentiment")
+        department_data = (
+            df.groupby(["Department Name", "Sentiment"])
+            .size().reset_index(name="Count")
+        )
+
+        fig3 = px.bar(
+            department_data,
+            x="Department Name",
+            y="Count",
+            color="Sentiment",
+            barmode="group",
+            color_discrete_map={
+                "Positive": "#22d3a6",
+                "Negative": "#fb7185",
+                "Neutral": "#a78bfa"
+            },
+            template=chart_template
+        )
+        fig3.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+        st.plotly_chart(fig3, use_container_width=True)
+
+    st.subheader("📝 Customer Reviews")
+    st.dataframe(df.head(100), use_container_width=True)
+
+    csv_data = df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "⬇️ Download Analysed Dataset",
+        data=csv_data,
+        file_name="analysed_ecommerce_reviews.csv",
+        mime="text/csv"
+    )
+
+else:
+    st.info("👈 Upload your analysed CSV file using the sidebar.")
