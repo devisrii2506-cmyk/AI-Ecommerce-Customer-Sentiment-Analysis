@@ -43,4 +43,5 @@ Women's E-Commerce Clothing Reviews dataset.
 Model accuracy and analysis findings will be updated after execution.
 
 ## Author
+Devisri Mannem
 B.Tech Data Science Student
