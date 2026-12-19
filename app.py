@@ -10,18 +10,63 @@ st.set_page_config(
 )
 
 # DARK THEME DESIGN
+
 st.markdown("""
 <style>
 .stApp {
     background: linear-gradient(135deg, #080d1c, #111a30);
-    color: #f1f5f9;
+    color: #ffffff;
 }
+
 [data-testid="stSidebar"] {
     background: #10182b;
 }
-h1, h2, h3, p, label {
-    color: #f1f5f9 !important;
+
+.stApp p,
+.stApp label,
+.stApp span,
+.stApp div,
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+    color: #f1f5f9;
 }
+
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div,
+.stFileUploader,
+[data-testid="stFileUploader"] {
+    color: #ffffff !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background: #1b2942;
+    border: 1px solid #64748b;
+}
+
+.stButton button {
+    background: #7047eb;
+    color: white !important;
+    border: none;
+    border-radius: 10px;
+}
+
+.stButton button:hover {
+    background: #8b5cf6;
+    color: white !important;
+}
+
+[data-testid="stMetric"] {
+    background: #17243b;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+[data-testid="stDataFrame"] {
+    background: #17243b;
+}
+
 .hero {
     background: linear-gradient(120deg, #18264a, #30205a);
     padding: 30px;
@@ -29,6 +74,7 @@ h1, h2, h3, p, label {
     border: 1px solid #5947a5;
     margin-bottom: 25px;
 }
+
 .metric-card {
     background: #17243b;
     padding: 22px;
@@ -36,17 +82,20 @@ h1, h2, h3, p, label {
     border: 1px solid #344565;
     text-align: center;
 }
+
 .metric-value {
     font-size: 30px;
     font-weight: bold;
-    color: #5eead4;
+    color: #5eead4 !important;
 }
+
 .metric-label {
-    color: #b7c5dc;
+    color: #b7c5dc !important;
     font-size: 14px;
 }
 </style>
 """, unsafe_allow_html=True)
+
 
 # HEADER
 st.markdown("""
